@@ -1,0 +1,16 @@
+/**
+ * SmartStock - js/dashboard.js
+ * Dashboard page: summary cards, Low Stock Alert, status donut chart, units-by-category bars, restock-list printing.
+ */
+
+// Render the dashboard
+function rDash() {
+  const units = prods.reduce((s, p) => s + p.qty, 0), low = prods.filter((p) => p.qty < p.min), out = prods.filter((p) => p.qty === 0).length, n = prods.length;
+  const a = n ? (n - low.length) / n * 100 : 0, b = n ? a + (low.length - out) / n * 100 : 0;
+  const bg = n ? "conic-gradient(var(--ok) 0 " + a + "%,var(--warn) " + a + "% " + b + "%,var(--bad) " + b + "% 100%)" : "var(--line)";
+  const mx = Math.max(1, ...cats.map(cstock));
+  const S = (i, col, v, l) => '<div class="panelc stat"><span class="ico" style="--c:' + col + '">' + ic(i) + "</span><div><b>" + v + "</b><span>" + l + "</span></div></div>";
+  $("#v-dash").innerHTML = '<div class="pg"><div><h1>Dashboard</h1><span>Overview of your store inventory</span></div><button class="btn alt" id="rs">Print restock list</button></div><div class="stats">' + S("box", "#2f7d4f", n, "Products") + S("tag", "#c19a6b", cats.length, "Categories") + S("book", "#3f8f8b", units, "Units in stock") + S("warn", "#c4402f", low.length, "Low stock items") + '</div><div class="cols"><div class="panelc lowcard"><h3><span style="display:flex;gap:8px;align-items:center">' + ic("warn") + "Low Stock Alert</span></h3>" + (low.length ? low.slice(0, 6).map((p) => '<div class="lr"><div class="n">' + esc(p.name) + "<small>" + p.qty + " left · min " + p.min + '</small></div><span class="b ' + st(p) + '">' + stTxt[st(p)] + '</span><button class="btn sm" data-in="' + esc(p.id) + '">Stock in</button></div>').join("") + (low.length > 6 ? '<p style="margin:10px 0 0;color:var(--mut)">+' + (low.length - 6) + " more in Products</p>" : "") : '<div class="empty">All products are well stocked.</div>') + '</div><div class="panelc"><h3>Stock status</h3><div class="donutw"><div class="donut" style="background:' + bg + '"><div><span>' + n + '<small>products</small></span></div></div><div class="leg"><div><i style="background:var(--ok)"></i>In stock: ' + (n - low.length) + '</div><div><i style="background:var(--warn)"></i>Low: ' + (low.length - out) + '</div><div><i style="background:var(--bad)"></i>Out: ' + out + '</div></div></div></div></div><div class="panelc"><h3>Units by category</h3>' + (cats.length ? cats.map((c) => '<div class="bar"><span>' + esc(c.name) + '</span><div class="track"><i style="width:' + cstock(c) / mx * 100 + "%;background:" + c.color + '"></i></div><b>' + cstock(c) + "</b></div>").join("") : '<div class="empty">No categories yet.</div>') + "</div>";
+  $("#rs").onclick = () => printHTML("<h1>SmartStock restock list</h1><div>" + (new Date()).toLocaleString() + " · " + esc(me) + "</div>" + (low.length ? "<table><tr><th>ID</th><th>Product</th><th>In stock</th><th>Minimum</th><th>Order at least</th></tr>" + low.map((p) => "<tr><td>" + esc(p.id) + "</td><td>" + esc(p.name) + "</td><td>" + p.qty + "</td><td>" + p.min + "</td><td>" + (p.min - p.qty) + "</td></tr>").join("") + "</table>" : "<p>Nothing to restock.</p>"));
+  document.querySelectorAll("[data-in]").forEach((b2) => b2.onclick = () => moveModal(b2.dataset.in, "in"));
+}

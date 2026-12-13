@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartStock</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f7d4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SmartStock">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("sm_theme")==="light"?"light":"dark")}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="splash"><div class="logo"><span class="mk" role="img" aria-label="SmartStock logo"></span>SmartStock</div></div>
+
+<section id="auth" class="auth">
+  <div class="art" id="art">
+    <div class="logo"><span class="mk" role="img" aria-label="SmartStock logo"></span>SmartStock</div>
+    <h2>Neat, simple<br>stationery control.</h2>
+    <p>Track pens, books, paper and office supplies, and keep every shelf ready for your customers.</p>
+  </div>
+  <div class="formside">
+    <div class="theme-switch floating" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-label="Light mode" title="Light mode" aria-pressed="false"><span data-ic="sun"></span></button><button type="button" data-theme-set="dark" aria-label="Dark mode" title="Dark mode" aria-pressed="true"><span data-ic="moon"></span></button></div>
+    <div class="card">
+      <div class="logo mini"><span class="mk" role="img" aria-label="SmartStock logo"></span>SmartStock</div>
+      <h1 id="authTitle">Staff login</h1>
+      <p id="authSub">Welcome back. Sign in to manage your store.</p>
+      <div id="authMsg" role="alert"></div>
+      <label class="field">Staff ID<input id="u" autocomplete="username" placeholder="Enter your Staff ID"></label>
+      <label class="field pw">Password<input id="p" type="password" autocomplete="current-password" placeholder="Enter your password"><button class="eye" type="button" id="eye" aria-label="Show or hide password" data-ic="eye"></button></label>
+      <div id="regOnly" class="hide">
+        <label class="field">Confirm password<input id="p2" type="password" autocomplete="new-password" placeholder="Re-enter your password"></label>
+        <ul class="reqs" id="reqs"><li data-r="8">8+ characters</li><li data-r="U">Uppercase (A–Z)</li><li data-r="L">Lowercase (a–z)</li><li data-r="N">Number (0–9)</li><li data-r="S">Special (! @ # $)</li></ul>
+      </div>
+      <button class="btn wide" id="authBtn">Login</button>
+      <div class="switch"><span id="authAsk">New staff?</span> <button id="authSwitch">Register</button></div>
+      <div class="demo" id="demoBox"><span class="demo-tag">Testing / demo only</span><button type="button" class="btn alt sm" id="demoBtn">Test Account</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="logo"><span class="mk" role="img" aria-label="SmartStock logo"></span>SmartStock</div>
+    <button class="nav" data-v="dash"><span data-ic="dash"></span>Dashboard</button>
+    <button class="nav" data-v="prods"><span data-ic="box"></span>Products</button>
+    <button class="nav" data-v="cats"><span data-ic="tag"></span>Categories</button>
+    <button class="nav" data-v="hist"><span data-ic="clock"></span>History</button>
+    <button class="nav" id="logout"><span data-ic="out"></span>Logout</button>
+    <button class="nav hide" id="install"><span data-ic="box"></span>Install app</button>
+    <div class="theme-row"><span>Theme</span><div class="theme-switch" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-label="Light mode" title="Light mode" aria-pressed="false"><span data-ic="sun"></span></button><button type="button" data-theme-set="dark" aria-label="Dark mode" title="Dark mode" aria-pressed="true"><span data-ic="moon"></span></button></div></div>
+    <div class="me"><span style="opacity:.7">Signed in as</span><b id="who"></b></div>
+  </aside>
+  <main>
+    <section class="view" id="v-dash"></section>
+    <section class="view hide" id="v-prods">
+      <div class="pg"><div><h1>Products</h1><span>Manage products and stock levels</span></div><button class="btn" id="addProd">+ Add product</button></div>
+      <div class="tools"><input class="inp" id="pq" type="search" placeholder="Search by name or ID" aria-label="Search products"><select class="inp" id="pc" aria-label="Category"></select><select class="inp" id="ps" aria-label="Status"><option value="">All status</option><option value="ok">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div>
+      <div class="panelc scroll" id="ptable"></div>
+    </section>
+    <section class="view hide" id="v-cats">
+      <div class="pg"><div><h1>Categories</h1><span>Click a category to set minimum stock</span></div><button class="btn" id="addCat">+ Add category</button></div>
+      <div class="tools"><input class="inp" id="cq" type="search" placeholder="Search categories" aria-label="Search categories"></div>
+      <div class="grid" id="cgrid"></div>
+    </section>
+    <section class="view hide" id="v-cat"></section>
+    <section class="view hide" id="v-hist">
+      <div class="pg"><div><h1>Stock history</h1><span>Every change, with who and why</span></div><button class="btn alt" id="printHist">Print history</button></div>
+      <div class="panelc scroll" id="htable"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toasts"></div>
+<div id="printArea"></div>
+<div id="modalRoot"></div>
+
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/products.js"></script>
+<script src="js/categories.js"></script>
+<script src="js/history.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
